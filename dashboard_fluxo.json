@@ -1,0 +1,319 @@
+[
+    {
+        "id": "tab_robo",
+        "type": "tab",
+        "label": "Painel Robô Franka",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "mqtt_in_telemetria",
+        "type": "mqtt in",
+        "z": "tab_robo",
+        "name": "Recebe Dados",
+        "topic": "robotica/braco/telemetria",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "hivemq_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "x": 130,
+        "y": 160,
+        "wires": [
+            [
+                "json_parser"
+            ]
+        ]
+    },
+    {
+        "id": "json_parser",
+        "type": "json",
+        "z": "tab_robo",
+        "name": "",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 310,
+        "y": 160,
+        "wires": [
+            [
+                "split_metrics",
+                "debug_node"
+            ]
+        ]
+    },
+    {
+        "id": "split_metrics",
+        "type": "function",
+        "z": "tab_robo",
+        "name": "Separa Métricas",
+        "func": "// Separa o JSON único em várias mensagens para os gráficos\n\n// 1. Energia\nvar msgEnergy = { payload: msg.payload.energia_total };\n\n// 2. Erro Médio\nvar msgError = { payload: msg.payload.erro_medio };\n\n// 3. Overshoot\nvar msgOver = { payload: msg.payload.angulo_overshoot };\n\n// 4. Tempo Estabilização\nvar msgStab = { payload: msg.payload.tempo_estabilizacao };\n\n// 5. Status Texto\nvar msgStatus = { payload: msg.payload.fase + \" | \" + msg.payload.status };\n\n// 6. Contadores\nvar msgCounts = { payload: \"🦆 \" + msg.payload.patos_guardados + \" | 📦 \" + msg.payload.cubos_guardados };\n\nreturn [msgEnergy, msgError, msgOver, msgStab, msgStatus, msgCounts];",
+        "outputs": 6,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 160,
+        "wires": [
+            [
+                "gauge_energy"
+            ],
+            [
+                "gauge_error"
+            ],
+            [
+                "gauge_overshoot"
+            ],
+            [
+                "chart_stab"
+            ],
+            [
+                "text_status"
+            ],
+            [
+                "text_counts"
+            ]
+        ]
+    },
+    {
+        "id": "gauge_energy",
+        "type": "ui_gauge",
+        "z": "tab_robo",
+        "name": "Energia (J)",
+        "group": "grp_physics",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Energia Total (Joules)",
+        "label": "J",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "500",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "x": 800,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "gauge_error",
+        "type": "ui_gauge",
+        "z": "tab_robo",
+        "name": "Erro Médio (m)",
+        "group": "grp_precision",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "compass",
+        "title": "Erro Posição (m)",
+        "label": "m",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "0.1",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "x": 800,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "gauge_overshoot",
+        "type": "ui_gauge",
+        "z": "tab_robo",
+        "name": "Overshoot (rad)",
+        "group": "grp_precision",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "gtype": "donut",
+        "title": "Max Overshoot (rad)",
+        "label": "rad",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "0.5",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "x": 800,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "chart_stab",
+        "type": "ui_chart",
+        "z": "tab_robo",
+        "name": "Tempo Estabilização",
+        "group": "grp_physics",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "Estabilização (s)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "2",
+        "removeOlder": "5",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 820,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "text_status",
+        "type": "ui_text",
+        "z": "tab_robo",
+        "name": "Status Fase",
+        "group": "grp_production",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "label": "Fase Atual:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 790,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "text_counts",
+        "type": "ui_text",
+        "z": "tab_robo",
+        "name": "Contagem",
+        "group": "grp_production",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "Produção:",
+        "format": "{{msg.payload}}",
+        "layout": "row-center",
+        "className": "",
+        "x": 790,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "debug_node",
+        "type": "debug",
+        "z": "tab_robo",
+        "name": "Ver JSON Bruto",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 520,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "hivemq_broker",
+        "type": "mqtt-broker",
+        "name": "HiveMQ Public",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "grp_physics",
+        "type": "ui_group",
+        "name": "Física & Energia",
+        "tab": "tab_dashboard_ui",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "grp_precision",
+        "type": "ui_group",
+        "name": "Precisão de Controle",
+        "tab": "tab_dashboard_ui",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "grp_production",
+        "type": "ui_group",
+        "name": "Produção",
+        "tab": "tab_dashboard_ui",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "tab_dashboard_ui",
+        "type": "ui_tab",
+        "name": "Painel Robótica",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    }
+]
