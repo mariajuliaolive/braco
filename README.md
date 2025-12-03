@@ -59,6 +59,6 @@ Em um **novo terminal**, execute o código da máquina:
 
 EQUIPE:
 
-MARIA JÚLIA
-LABELLE CANDIDO
+MARIA JÚLIA,
+LABELLE CANDIDO,
 RAFAEL DINIZ
